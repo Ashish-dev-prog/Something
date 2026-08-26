@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Something I've been meaning to tell you…</title>
+  <meta name="description" content="A personal, honest message. Made with care.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Prevent auto-translate & formatting -->
+  <meta name="format-detection" content="telephone=no, date=no">
+  <meta name="google" content="notranslate">
+
+  <!-- PWA / icon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>">
+  <meta name="theme-color" content="#1c1428">
+
+  <!-- Fonts — preconnect for speed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js (CDN — loaded synchronously so class is ready for three-scene.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- ── 3D WebGL Canvas ──────────────────────────────────────── -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ── 2D CSS Fallback (shown if WebGL unavailable) ─────────── -->
+  <div id="bg-fallback" aria-hidden="true"></div>
+
+  <!-- ── Ambient overlay glow ─────────────────────────────────── -->
+  <div id="ambient-overlay" aria-hidden="true"></div>
+
+  <!-- ── TOP NAVIGATION ───────────────────────────────────────── -->
+  <nav id="top-nav" role="navigation" aria-label="Story progress">
+    <!-- Left: placeholder for balance -->
+    <div style="width:60px"></div>
+
+    <!-- Center: progress dots (built by JS) -->
+    <div id="progress-dots" role="list" aria-label="Story scenes"></div>
+
+    <!-- Right: music button -->
+    <button id="music-btn" title="Toggle ambient music" aria-label="Toggle music">🎵</button>
+  </nav>
+
+  <!-- ── MAIN APP WRAPPER ──────────────────────────────────────── -->
+  <main id="app" role="main">
+
+    <!-- ── BOY AVATAR (shared across scenes 2–8) ──────────────── -->
+    <div id="avatar-container" aria-hidden="true"></div>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 0 — LOADING
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-0" aria-label="Loading">
+      <div class="loader-dot-wrap" aria-hidden="true">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+      <p class="loader-line1">Just a second…</p>
+      <p class="loader-line2"></p>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 1 — OPENING
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-1" aria-label="Opening">
+      <!-- Glowing envelope -->
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Open message">
+        <div class="envelope-aura" aria-hidden="true"></div>
+        <div class="envelope-body">
+          <div class="envelope-flap" aria-hidden="true"></div>
+          <div class="envelope-seal" aria-hidden="true">🤍</div>
+        </div>
+      </div>
+
+      <!-- Opening lines (text populated by JS from config) -->
+      <div class="opening-lines-wrap">
+        <p class="opening-line" id="opening-line1"></p>
+        <p class="opening-line" id="opening-line2"></p>
+        <p class="opening-line" id="opening-line3"></p>
+      </div>
+
+      <!-- CTA button -->
+      <button class="btn-primary scene-cta" id="opening-btn" aria-label="Open the message">
+        Open ✨
+      </button>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 2 — INTRODUCTION
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-2" aria-label="Introduction">
+      <!-- Avatar visible above (shared element, shown via JS) -->
+      <div class="glass-card speech-panel" role="region" aria-label="Character dialogue">
+        <div id="intro-dialogue"></div>
+        <button class="btn-primary scene-cta" id="intro-btn" style="opacity:0;" aria-label="Continue"></button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 3 — APPRECIATION
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-3" aria-label="Appreciation">
+      <header class="appr-header">
+        <h1 class="appr-heading" id="appr-heading"></h1>
+        <p class="appr-sub" id="appr-sub"></p>
+      </header>
+
+      <!-- Cards grid (built by JS from config) -->
+      <div id="appr-cards" role="list" aria-label="Appreciation cards"></div>
+
+      <button class="btn-primary scene-cta" id="appr-btn" aria-label="Continue"></button>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 4 — PRE-CONFESSION BRIDGE
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-4" aria-label="About to say something">
+      <div id="bridge-lines" aria-live="polite"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 5 — THE CONFESSION
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-5" aria-label="The confession">
+      <div class="glass-card confession-card">
+        <div id="confession-lines" aria-live="polite"></div>
+        <div style="text-align:center;">
+          <button class="btn-primary scene-cta" id="confession-btn"
+                  style="visibility:hidden;" aria-label="Continue">
+            Continue →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 6 — NO PRESSURE
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-6" aria-label="No pressure">
+      <div class="glass-card np-card" role="region" aria-label="Reassurance">
+        <div id="np-lines" aria-live="polite"></div>
+        <button class="btn-ghost scene-cta" id="np-btn" aria-label="Take your time"></button>
+        <p id="np-after" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 7 — ONE LAST THING
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-7" aria-label="One last thing">
+      <div class="glass-card olt-card">
+        <h2 id="olt-heading"></h2>
+        <div id="olt-lines" aria-live="polite"></div>
+        <button class="btn-primary scene-cta" id="olt-btn"
+                style="opacity:0;" aria-label="Go to ending"></button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENE 8 — PEACEFUL ENDING
+         ════════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-8" aria-label="Ending">
+      <div class="glass-card ending-card">
+        <div id="ending-lines" aria-live="polite"></div>
+        <button class="btn-ghost" id="replay-btn"
+                style="opacity:0;" aria-label="Replay from beginning"></button>
+      </div>
+    </section>
+
+  </main><!-- #app -->
+
+  <!-- ── SCRIPTS (load order: libs → modules → app) ─────────────── -->
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="three-scene.js"></script>
+  <script src="character.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
